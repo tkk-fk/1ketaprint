@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>足し算・引き算プリント</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      padding: 20px;
+      text-align: center;
+    }
+    select, button {
+      font-size: 1.1em;
+      margin: 10px;
+      padding: 8px;
+    }
+    #controls {
+      margin-bottom: 20px;
+    }
+    #problems {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 15px;
+      margin-top: 20px;
+      font-size: 1.4em;
+    }
+    #title-print {
+      text-align: center;
+      font-size: 1em;
+      margin: 0 0 10px 0;
+    }
+    #footer {
+      margin-top: 40px;
+      font-size: 0.9em;
+      color: #666;
+    }
+
+    @media print {
+      body {
+        margin: 0;
+        padding: 10px;
+      }
+      #controls {
+        display: none;
+      }
+      #problems {
+        font-size: 1.6em;
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 名前欄 -->
+  <div id="title-print">
+    <div style="margin-top: 5px;">
+      ______年＿＿＿＿組　　名前＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿
+    </div>
+  </div>
+
+  <!-- 操作UI -->
+  <div id="controls">
+    <label>種類：
+      <select id="operation">
+        <option value="add">足し算</option>
+        <option value="sub">引き算</option>
+        <option value="mix">ミックス</option>
+      </select>
+    </label>
+    <label>繰り上がり：
+      <select id="carry">
+        <option value="any">どちらでも</option>
+        <option value="yes">あり</option>
+        <option value="no">なし</option>
+      </select>
+    </label>
+    <label>問題数：
+      <select id="count">
+        <option value="3">3問</option>
+        <option value="5">5問</option>
+        <option value="10" selected>10問</option>
+        <option value="15">15問</option>
+        <option value="20">20問</option>
+        <option value="30">30問</option>
+        <option value="40">40問</option>
+        <option value="50">50問</option>
+        <option value="60">60問</option>
+        <option value="70">70問</option>
+        <option value="80">80問</option>
+        <option value="90">90問</option>
+        <option value="100">100問</option>
+      </select>
+    </label>
+    <br>
+    <button onclick="generate()">作成</button>
+    <button onclick="window.print()">印刷</button>
+  </div>
+
+  <!-- 問題表示 -->
+  <div id="problems"></div>
+
+  <!-- フッター -->
+  <div id="footer">©特別支援教材開発研究所</div>
+
+  <script>
+    // 繰り上がり選択の有効/無効を操作
+    document.getElementById('operation').addEventListener('change', function () {
+      const op = this.value;
+      const carrySelect = document.getElementById('carry');
+      if (op === 'sub') {
+        carrySelect.disabled = true;
+        carrySelect.title = '引き算には繰り上がりは関係ありません';
+      } else {
+        carrySelect.disabled = false;
+        carrySelect.title = '';
+      }
+    });
+
+    function generate() {
+      const operationType = document.getElementById('operation').value;
+      const carry = document.getElementById('carry').value;
+      const count = parseInt(document.getElementById('count').value);
+      const problemsDiv = document.getElementById('problems');
+      problemsDiv.innerHTML = '';
+
+      let problems = [];
+
+      while (problems.length < count) {
+        let op = operationType;
+        if (operationType === 'mix') {
+          op = Math.random() < 0.5 ? 'add' : 'sub';
+        }
+
+        let a = Math.floor(Math.random() * 9) + 1;
+        let b = Math.floor(Math.random() * 9) + 1;
+
+        if (op === 'add') {
+          const sum = a + b;
+          if (sum > 9 && carry === 'no') continue;
+          if (sum <= 9 && carry === 'yes') continue;
+          problems.push(`${a} ＋ ${b} ＝　`);
+        } else {
+          if (a < b) [a, b] = [b, a];
+          problems.push(`${a} − ${b} ＝　`);
+        }
+      }
+
+      problems.forEach(p => {
+        const div = document.createElement('div');
+        div.textContent = p;
+        problemsDiv.appendChild(div);
+      });
+    }
+  </script>
+</body>
+</html>
